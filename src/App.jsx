@@ -9,13 +9,15 @@ function App() {
     message: ""
   });
 
-  // ✅ enquiries state added
   const [enquiries, setEnquiries] = useState([]);
+
+  // ✅ Live backend base URL
+  const BASE_URL = "https://crud-backend-yjhx.onrender.com/enquiry/api";
 
   // ✅ Fetch all enquiries from backend
   const fetchEnquiries = async () => {
     try {
-      const res = await axios.get("http://localhost:8000/enquiry/api/users-get");
+      const res = await axios.get(`${BASE_URL}/users-get`);
       setEnquiries(res.data);
     } catch (err) {
       console.error("❌ Error fetching enquiries:", err);
@@ -36,26 +38,30 @@ function App() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post("http://localhost:8000/enquiry/api/users-insert", formData);
+      const res = await axios.post(`${BASE_URL}/users-insert`, formData);
       console.log("✅ Data sent successfully:", res.data);
 
       // Reset form
       setFormData({ name: "", email: "", phone: "", message: "" });
 
-      // ✅ Refresh table after saving
+      // Refresh table after saving
       fetchEnquiries();
     } catch (err) {
       console.error("❌ Error sending data:", err);
     }
   };
+
+  // ✅ Handle delete
   const handleDelete = async (id) => {
     try {
-      const res = await axios.delete(`http://localhost:8000/enquiry/api/userDelete/${id}`);
+      const res = await axios.delete(`${BASE_URL}/userDelete/${id}`);
       console.log("✅ Data deleted successfully:", res.data);
-       fetchEnquiries(); // table refresh
+      fetchEnquiries(); // refresh table
     } catch (err) {
       console.error("❌ Error deleting data:", err);
-    }};
+    }
+  };
+
   return (
     <div className="h-screen w-screen flex flex-col bg-gray-100">
       <h1 className="text-3xl font-bold text-center py-4 bg-white shadow">
@@ -129,13 +135,13 @@ function App() {
             <tbody>
               {enquiries.length === 0 ? (
                 <tr className="text-center">
-                  <td colSpan="5" className="text-gray-500 p-4">
+                  <td colSpan="6" className="text-gray-500 p-4">
                     No Enquiries Found
                   </td>
                 </tr>
               ) : (
                 enquiries.map((enq, index) => (
-                  <tr key={index} className="text-center">
+                  <tr key={enq._id} className="text-center">
                     <td className="border p-2">{index + 1}</td>
                     <td className="border p-2">{enq.name}</td>
                     <td className="border p-2">{enq.email}</td>
